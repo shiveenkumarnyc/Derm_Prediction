@@ -1,0 +1,20 @@
+{
+  "name": "dermatology-prediction-engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ML-powered dermatology & vitamin D prediction tool — melanoma risk (3-model ensemble) + vitamin D response models",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}

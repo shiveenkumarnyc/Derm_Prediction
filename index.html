@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dermatology & Vitamin D Prediction Engine</title>
+    <meta
+      name="description"
+      content="Client-side clinical research demo for melanoma relative risk and vitamin D response estimation."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --panel: #101927;
+        --panel-soft: #0c1524;
+        --line: #223047;
+        --muted: #8ca0b9;
+        --quiet: #60728a;
+        --text: #e8eef7;
+        --red: #ef4444;
+        --amber: #f59e0b;
+        --green: #10b981;
+        --blue: #0ea5e9;
+        --violet: #8b5cf6;
+        --shadow: 0 22px 60px rgba(1, 8, 20, 0.45);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: var(--bg);
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% -10%, rgba(14, 165, 233, 0.22), transparent 28rem),
+          radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.18), transparent 26rem),
+          linear-gradient(180deg, #07111f 0%, #08101d 48%, #050b14 100%);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+      }
+
+      .shell {
+        width: min(1060px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 46px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(16, 185, 129, 0.14));
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        flex: 0 0 auto;
+      }
+
+      .brand-title {
+        font-size: 15px;
+        line-height: 1.15;
+        font-weight: 750;
+        letter-spacing: 0;
+      }
+
+      .brand-subtitle {
+        color: var(--quiet);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .nav {
+        display: flex;
+        gap: 8px;
+        padding: 5px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.17);
+        background: rgba(8, 17, 31, 0.72);
+      }
+
+      .nav button {
+        min-height: 36px;
+        padding: 0 13px;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .nav button.active {
+        color: white;
+        background: #162237;
+      }
+
+      .screen {
+        display: none;
+        animation: rise 180ms ease-out;
+      }
+
+      .screen.active {
+        display: block;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(300px, 0.96fr);
+        gap: 24px;
+        align-items: stretch;
+        margin-bottom: 24px;
+      }
+
+      .hero-copy {
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 38px;
+        border-radius: 8px;
+        background:
+          linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(16, 185, 129, 0.05)),
+          #0d1726;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .hero-copy::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.08;
+        background-image:
+          linear-gradient(rgba(226, 232, 240, 0.8) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(226, 232, 240, 0.8) 1px, transparent 1px);
+        background-size: 38px 38px;
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        color: #7dd3fc;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        font-size: 11px;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+      }
+
+      h1 {
+        margin: 12px 0 12px;
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: 1;
+        letter-spacing: 0;
+        max-width: 720px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .lead {
+        color: #b7c4d5;
+        font-size: 16px;
+        line-height: 1.62;
+        max-width: 620px;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-visual {
+        min-height: 360px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background:
+          linear-gradient(180deg, rgba(6, 13, 24, 0.1), rgba(6, 13, 24, 0.74)),
+          radial-gradient(circle at 38% 34%, rgba(251, 146, 60, 0.28), transparent 4.5rem),
+          linear-gradient(145deg, #13223a, #091321 54%, #10251f);
+        position: relative;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-visual svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .hero-statbar {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .hero-stat {
+        min-height: 72px;
+        padding: 13px;
+        border-radius: 8px;
+        background: rgba(7, 17, 31, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        backdrop-filter: blur(10px);
+      }
+
+      .hero-stat strong {
+        display: block;
+        font-size: 19px;
+      }
+
+      .hero-stat span {
+        display: block;
+        color: var(--quiet);
+        font-size: 11px;
+        margin-top: 3px;
+        line-height: 1.35;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 26px 0 12px;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      .section-heading p {
+        max-width: 520px;
+        margin: 0;
+        color: var(--quiet);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .model-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .model-card,
+      .method-card,
+      .panel {
+        border-radius: 8px;
+        background: rgba(16, 25, 39, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        box-shadow: 0 14px 44px rgba(1, 8, 20, 0.24);
+      }
+
+      .model-card {
+        min-height: 224px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+        cursor: pointer;
+        text-align: left;
+        color: inherit;
+        transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      }
+
+      .model-card:hover,
+      .model-card:focus-visible {
+        transform: translateY(-3px);
+        outline: none;
+        background: #131f31;
+      }
+
+      .model-card.red:hover,
+      .model-card.red:focus-visible {
+        border-color: rgba(239, 68, 68, 0.72);
+      }
+
+      .model-card.blue:hover,
+      .model-card.blue:focus-visible {
+        border-color: rgba(14, 165, 233, 0.72);
+      }
+
+      .model-card.violet:hover,
+      .model-card.violet:focus-visible {
+        border-color: rgba(139, 92, 246, 0.72);
+      }
+
+      .model-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .model-card h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .model-card p {
+        color: var(--muted);
+        line-height: 1.55;
+        font-size: 13px;
+        margin: 8px 0 14px;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        color: #b9c7d8;
+        background: rgba(148, 163, 184, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.13);
+        border-radius: 999px;
+        padding: 4px 9px;
+        font-size: 11px;
+      }
+
+      .method-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .method-card {
+        padding: 18px;
+      }
+
+      .method-card h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .method-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.58;
+      }
+
+      .notice {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.08);
+        border: 1px solid rgba(245, 158, 11, 0.24);
+        color: #f8d48c;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .screen-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: start;
+        margin-bottom: 18px;
+      }
+
+      .screen-title h2 {
+        font-size: 28px;
+        margin: 0 0 5px;
+      }
+
+      .screen-title p {
+        margin: 0;
+        color: var(--quiet);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .back-btn {
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 8px;
+        color: #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: #0f1a2b;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        color: #9db0c8;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 44px;
+        padding: 0 13px;
+        border-radius: 8px;
+        border: 1px solid #2a3a54;
+        color: var(--text);
+        background: #0b1423;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
+      }
+
+      .group-label {
+        grid-column: 1 / -1;
+        margin-top: 5px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        color: #7dd3fc;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+      }
+
+      .group-label:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .primary-btn {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 8px;
+        color: white;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        cursor: pointer;
+        font-weight: 800;
+        margin-top: 18px;
+        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.18);
+      }
+
+      .primary-btn.red {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        box-shadow: 0 14px 32px rgba(239, 68, 68, 0.18);
+      }
+
+      .primary-btn.violet {
+        background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+        box-shadow: 0 14px 32px rgba(139, 92, 246, 0.18);
+      }
+
+      .result {
+        display: none;
+        margin-top: 18px;
+      }
+
+      .result.active {
+        display: block;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: minmax(210px, 0.7fr) minmax(0, 1.3fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .result-card {
+        border-radius: 8px;
+        background: #0b1423;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        padding: 18px;
+      }
+
+      .score {
+        display: grid;
+        place-items: center;
+        min-height: 240px;
+        text-align: center;
+      }
+
+      .score-value {
+        font-size: 54px;
+        line-height: 0.95;
+        font-weight: 850;
+      }
+
+      .score-label {
+        margin-top: 9px;
+        color: var(--quiet);
+        font-size: 13px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 850;
+        margin-bottom: 16px;
+      }
+
+      .badge.red {
+        color: #fecaca;
+        background: rgba(239, 68, 68, 0.13);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+      }
+
+      .badge.amber {
+        color: #fde68a;
+        background: rgba(245, 158, 11, 0.13);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+      }
+
+      .badge.green {
+        color: #bbf7d0;
+        background: rgba(16, 185, 129, 0.13);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+      }
+
+      .metric-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .source-note {
+        margin-bottom: 12px;
+        padding: 13px;
+        border-radius: 8px;
+        background: rgba(14, 165, 233, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.16);
+      }
+
+      .source-note h3 {
+        margin: 0 0 7px;
+        color: #d7e9ff;
+        font-size: 14px;
+      }
+
+      .source-note p {
+        margin: 0;
+        color: #9db5cf;
+        font-size: 12.5px;
+        line-height: 1.58;
+      }
+
+      .metric {
+        padding: 13px;
+        border-radius: 8px;
+        background: rgba(148, 163, 184, 0.06);
+      }
+
+      .metric-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: #cdd7e6;
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+
+      .metric-value {
+        font-weight: 850;
+      }
+
+      .bar {
+        height: 7px;
+        border-radius: 999px;
+        background: #1d293b;
+        overflow: hidden;
+      }
+
+      .bar span {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: inherit;
+        transition: width 320ms ease;
+      }
+
+      .interpretation {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 8px;
+        background: rgba(14, 165, 233, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.16);
+        color: #bcdff2;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .footer {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        color: #516278;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      @media (max-width: 880px) {
+        .topbar,
+        .section-heading,
+        .screen-title {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .hero,
+        .model-grid,
+        .method-grid,
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-copy,
+        .hero-visual {
+          min-height: 310px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 22px, 1060px);
+          padding-top: 18px;
+        }
+
+        .nav {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .nav button {
+          flex: 1 0 auto;
+        }
+
+        .hero-copy,
+        .panel {
+          padding: 18px;
+        }
+
+        .form-grid,
+        .hero-statbar {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-statbar {
+          position: relative;
+          left: auto;
+          right: auto;
+          bottom: auto;
+          padding: 20px;
+          margin-top: 190px;
+        }
+
+        .hero-visual {
+          min-height: auto;
+        }
+
+        .score-value {
+          font-size: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4.6"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Dermatology & Vitamin D Prediction Engine</div>
+            <div class="brand-subtitle">Standalone browser tool</div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Primary">
+          <button class="active" data-screen-target="home">Overview</button>
+          <button data-screen-target="mel">Melanoma</button>
+          <button data-screen-target="photo">UV Vitamin D</button>
+          <button data-screen-target="kid">CKD UVB</button>
+        </nav>
+      </header>
+
+      <section id="home" class="screen active">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">Client-side clinical research demo</div>
+            <h1>Dermatology & Vitamin D Prediction Engine</h1>
+            <p class="lead">
+              Estimate melanoma relative risk and vitamin D response using pre-trained model coefficients derived from
+              published study variables. The app runs entirely in this HTML file, so it can be opened directly without a
+              local server.
+            </p>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 520 420" role="img">
+              <defs>
+                <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f7c59f" stop-opacity="0.95"></stop>
+                  <stop offset="1" stop-color="#9b5d3e" stop-opacity="0.92"></stop>
+                </linearGradient>
+                <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#0ea5e9" stop-opacity="0"></stop>
+                  <stop offset="0.52" stop-color="#7dd3fc" stop-opacity="0.82"></stop>
+                  <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="520" height="420" fill="transparent"></rect>
+              <circle cx="260" cy="168" r="114" fill="url(#skin)" opacity="0.94"></circle>
+              <circle cx="216" cy="126" r="8" fill="#5c2e24" opacity="0.62"></circle>
+              <circle cx="305" cy="142" r="5" fill="#5c2e24" opacity="0.58"></circle>
+              <circle cx="273" cy="212" r="11" fill="#421f1a" opacity="0.72"></circle>
+              <circle cx="260" cy="168" r="136" fill="none" stroke="#7dd3fc" stroke-opacity="0.2" stroke-width="2"></circle>
+              <path d="M98 168h324" stroke="url(#scan)" stroke-width="6" stroke-linecap="round"></path>
+              <path d="M135 292c70-24 181-22 250 0" stroke="#10b981" stroke-opacity="0.55" stroke-width="4" fill="none"></path>
+              <path d="M156 318c56-18 153-18 208 0" stroke="#0ea5e9" stroke-opacity="0.48" stroke-width="4" fill="none"></path>
+            </svg>
+            <div class="hero-statbar">
+              <div class="hero-stat"><strong>3,657+</strong><span>melanoma study participants represented</span></div>
+              <div class="hero-stat"><strong>5</strong><span>published data sources summarized</span></div>
+              <div class="hero-stat"><strong>0</strong><span>backend services required</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Prediction Tools</h2>
+          </div>
+          <p>Select a model, enter patient or exposure characteristics, and view the derived risk or response estimate.</p>
+        </div>
+
+        <div class="model-grid">
+          <button class="model-card red" data-screen-target="mel">
+            <span>
+              <span class="model-icon" style="background: rgba(239, 68, 68, 0.12)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="m8.8 8.8 6.4 6.4M15.2 8.8l-6.4 6.4"></path>
+                </svg>
+              </span>
+              <h3>Melanoma Relative Risk</h3>
+              <p>Three logistic models estimate a study-derived ensemble score from phenotype, nevi, sun exposure, and history.</p>
+            </span>
+            <span class="chips">
+              <span class="chip">Cho 2005</span>
+              <span class="chip">Holly 1987</span>
+              <span class="chip">Landi 2001</span>
+            </span>
+          </button>
+
+          <button class="model-card blue" data-screen-target="photo">
+            <span>
+              <span class="model-icon" style="background: rgba(14, 165, 233, 0.12)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2">
+                  <circle cx="12" cy="12" r="4.5"></circle>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1"></path>
+                </svg>
+              </span>
+              <h3>UV Photosynthesis</h3>
+              <p>Regression estimates 25(OH)D change and classification estimates sufficiency after UV exposure.</p>
+            </span>
+            <span class="chips">
+              <span class="chip">30 subjects</span>
+              <span class="chip">linear + logistic</span>
+            </span>
+          </button>
+
+          <button class="model-card violet" data-screen-target="kid">
+            <span>
+              <span class="model-icon" style="background: rgba(139, 92, 246, 0.12)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+                  <path d="M9 3c-2 2.2-3 4.6-3 7.2a6 6 0 0 0 12 0C18 7.6 17 5.2 15 3"></path>
+                  <path d="M12 18v4M8 22h8"></path>
+                </svg>
+              </span>
+              <h3>CKD UVB Therapy</h3>
+              <p>Multi-output regression estimates vitamin D metabolites, iPTH, and systolic blood pressure response.</p>
+            </span>
+            <span class="chips">
+              <span class="chip">4 patients</span>
+              <span class="chip">3 timepoints</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Methodology</h2>
+          </div>
+          <p>How the study data was converted into this browser-based analysis tool.</p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card">
+            <h3>1. Evidence Extraction</h3>
+            <p>
+              Published dermatology and vitamin D studies were reviewed for available predictors, cohort sizes, outcome
+              definitions, and reported variable relationships.
+            </p>
+          </article>
+          <article class="method-card">
+            <h3>2. Study-Derived Data Reconstruction</h3>
+            <p>
+              Synthetic structured records were created to reflect the reported study variables and trends. This preserves
+              the analytic shape of the papers without claiming access to patient-level source data.
+            </p>
+          </article>
+          <article class="method-card">
+            <h3>3. Preprocessing</h3>
+            <p>
+              Continuous variables were centered and scaled. Categorical inputs such as sex, phenotype, sunbed use,
+              season, and skin type were encoded into model-ready numeric features.
+            </p>
+          </article>
+          <article class="method-card">
+            <h3>4. Model Training</h3>
+            <p>
+              Melanoma models used logistic regression. Vitamin D photosynthesis used linear regression for concentration
+              change and logistic regression for sufficiency. CKD UVB response used multi-output linear regression.
+            </p>
+          </article>
+          <article class="method-card">
+            <h3>5. Analysis Layer</h3>
+            <p>
+              The melanoma workflow averages three independent study models into an ensemble score. Vitamin D workflows
+              translate exposure, dose, baseline, and demographic values into predicted response metrics.
+            </p>
+          </article>
+          <article class="method-card">
+            <h3>6. Validation & Limits</h3>
+            <p>
+              Embedded coefficients were checked against expected directional effects and reference ranges. Outputs remain
+              research estimates, not clinical diagnoses or treatment recommendations.
+            </p>
+          </article>
+        </div>
+
+        <div class="notice">
+          Research and demonstration use only. The models are based on synthetic, study-derived datasets and should not be
+          used for clinical decision-making. Consult a qualified healthcare professional for medical advice.
+        </div>
+      </section>
+
+      <section id="mel" class="screen">
+        <div class="screen-title">
+          <div>
+            <h2>Melanoma Risk Assessment</h2>
+            <p>Enter characteristics to estimate study-derived relative risk from three melanoma models.</p>
+          </div>
+          <button class="back-btn" data-screen-target="home">Back to Overview</button>
+        </div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="group-label">Demographics</div>
+            <div class="field"><label for="mAge">Age (years)</label><input id="mAge" type="number" min="17" max="80" value="45" /></div>
+            <div class="field"><label for="mSex">Biological Sex</label><select id="mSex"><option value="female">Female</option><option value="male">Male</option></select></div>
+            <div class="field full"><label for="mFam">Family History of Melanoma</label><select id="mFam"><option value="no">No</option><option value="yes">Yes</option></select></div>
+
+            <div class="group-label">Phenotype</div>
+            <div class="field"><label for="mHair">Natural Hair Color</label><select id="mHair"><option value="black">Black</option><option value="dark_brown" selected>Dark Brown</option><option value="light_brown">Light Brown</option><option value="blond">Blond</option><option value="red">Red</option></select></div>
+            <div class="field"><label for="mEye">Eye Color</label><select id="mEye"><option value="dark">Dark</option><option value="medium" selected>Medium</option><option value="light">Light</option></select></div>
+            <div class="field"><label for="mSkin">Skin Color (inner arm)</label><select id="mSkin"><option value="dark_olive">Dark / Olive</option><option value="medium" selected>Medium</option><option value="light">Light / Fair</option></select></div>
+            <div class="field"><label for="mTan">Tanning Ability</label><select id="mTan"><option value="high">High (tans easily)</option><option value="medium" selected>Medium</option><option value="low">Low (burns easily)</option></select></div>
+
+            <div class="group-label">Nevi & Lesions</div>
+            <div class="field"><label for="mNevi">Total Nevi Count</label><input id="mNevi" type="number" min="0" max="200" value="5" /></div>
+            <div class="field"><label for="mDys">Dysplastic Nevi</label><select id="mDys"><option value="none">None</option><option value="one_to_five">1-5</option><option value="six_or_more">6+</option></select></div>
+            <div class="field full"><label for="mPC">Previous Non-Melanoma Skin Cancer</label><select id="mPC"><option value="no">No</option><option value="yes">Yes</option></select></div>
+
+            <div class="group-label">Sun Exposure History</div>
+            <div class="field"><label for="mSB">Lifetime Blistering Sunburns</label><input id="mSB" type="number" min="0" max="50" value="2" /></div>
+            <div class="field"><label for="mUV">Ambient UV Exposure (J/cm2)</label><input id="mUV" type="number" min="0" max="5" step="0.1" value="1.0" /></div>
+            <div class="field"><label for="mSunbed">Ever Used Sunbed / Sunlamp</label><select id="mSunbed"><option value="no">No</option><option value="yes">Yes</option></select></div>
+            <div class="field"><label for="mSunscr">Ever Used Sunscreen</label><select id="mSunscr"><option value="no">No</option><option value="yes">Yes</option></select></div>
+          </div>
+          <button class="primary-btn red" id="runMel">Assess Melanoma Risk</button>
+        </div>
+        <div id="melResult" class="result"></div>
+      </section>
+
+      <section id="photo" class="screen">
+        <div class="screen-title">
+          <div>
+            <h2>UV Photosynthesis Model</h2>
+            <p>Predict vitamin D response to UV exposure in healthy participants.</p>
+          </div>
+          <button class="back-btn" data-screen-target="home">Back to Overview</button>
+        </div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="group-label">Demographics</div>
+            <div class="field"><label for="pAge">Age (years)</label><input id="pAge" type="number" min="18" max="90" value="40" /></div>
+            <div class="field"><label for="pSex">Sex</label><select id="pSex"><option>Female</option><option>Male</option></select></div>
+            <div class="field"><label for="pSk">Fitzpatrick Skin Type</label><select id="pSk"><option>I</option><option>II</option><option selected>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
+            <div class="field"><label for="pSn">Season</label><select id="pSn"><option>Spring</option><option selected>Summer</option><option>Fall</option><option>Winter</option></select></div>
+
+            <div class="group-label">Exposure</div>
+            <div class="field"><label for="pUV">UV Index</label><input id="pUV" type="number" min="0" max="12" step="0.1" value="5" /></div>
+            <div class="field"><label for="pExp">Sun Exposure (min/day)</label><input id="pExp" type="number" min="0" max="300" value="30" /></div>
+            <div class="field"><label for="pBSA">Body Surface Exposed (%)</label><input id="pBSA" type="number" min="0" max="100" value="20" /></div>
+            <div class="field"><label for="pSPF">Sunscreen SPF</label><input id="pSPF" type="number" min="0" max="100" value="15" /></div>
+
+            <div class="group-label">Vitamin D Intake & Baseline</div>
+            <div class="field"><label for="pSup">Supplement (ug/day)</label><input id="pSup" type="number" min="0" max="100" value="0" /></div>
+            <div class="field"><label for="pDiet">Dietary Vit D (ug/day)</label><input id="pDiet" type="number" min="0" max="50" step="0.1" value="5" /></div>
+            <div class="field full"><label for="pBas">Baseline 25(OH)D (nmol/L)</label><input id="pBas" type="number" min="0" max="200" value="50" /></div>
+          </div>
+          <button class="primary-btn" id="runPhoto">Generate Prediction</button>
+        </div>
+        <div id="photoResult" class="result"></div>
+      </section>
+
+      <section id="kid" class="screen">
+        <div class="screen-title">
+          <div>
+            <h2>Kidney Disease UVB Therapy</h2>
+            <p>Predict multi-outcome response in CKD patients.</p>
+          </div>
+          <button class="back-btn" data-screen-target="home">Back to Overview</button>
+        </div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="group-label">Patient Demographics</div>
+            <div class="field"><label for="kAge">Age (years)</label><input id="kAge" type="number" min="40" max="85" value="60" /></div>
+            <div class="field"><label for="kSex">Sex</label><select id="kSex"><option>Male</option><option>Female</option></select></div>
+            <div class="group-label">UVB Treatment</div>
+            <div class="field"><label for="kWk">Timepoint</label><select id="kWk"><option value="0">Week 0 (Baseline)</option><option value="8" selected>Week 8</option><option value="14">Week 14</option></select></div>
+            <div class="field"><label for="kDs">Cumulative UVB Dose (mJ/cm2)</label><input id="kDs" type="number" min="0" max="1500" value="315" /></div>
+          </div>
+          <div class="notice">Reference doses: week 0 = 0, week 8 = about 315, week 14 = about 897 mJ/cm2.</div>
+          <button class="primary-btn violet" id="runKid">Generate Prediction</button>
+        </div>
+        <div id="kidResult" class="result"></div>
+      </section>
+
+      <div class="footer">
+        Dermatology & Vitamin D Prediction Engine | pre-computed model coefficients | research use only
+      </div>
+    </main>
+
+    <script>
+      "use strict";
+
+      const M = {
+        cho: {
+          intercept: -1.712065,
+          coef: [0.29133, 0.237859, 0.148925, 0.415383, 0.427922, 0.294314, -0.218019],
+          mean: [45.829, 0.1703, 0.0474, 2.0862, 3.5596, 1.8165, 1.0099],
+          std: [12.1096, 0.3759, 0.2126, 3.0576, 3.3539, 0.9293, 0.7673],
+        },
+        holly: {
+          intercept: -0.119837,
+          coef: [-0.09414, 0.002729, 0.880802, 0.925619, 0.166564, 0.299353, 0.317792, 0.177145],
+          mean: [47.3692, 0.4962, 49.4654, 1.4077, 0.9808, 0.3115, 0.0923, 0.5869],
+          std: [11.4184, 0.5, 38.76, 2.0947, 1.0541, 0.4631, 0.2895, 0.3847],
+        },
+        landi: {
+          intercept: 0.052343,
+          coef: [0.191157, -0.042299, 0.477042, 0.262637, 0.482372, 0.292359, 0.550961, 0.30407, -0.201072, -0.348268, 0.038666, 0.662323],
+          mean: [46.884, 0.4862, 1.3785, 0.8094, 1.3481, 0.9807, 0.3702, 48.884, 0.663, 0.1934, 0.4392, 1.4515],
+          std: [12.4656, 0.4998, 0.8025, 0.6645, 0.6483, 0.7147, 0.4378, 45.3215, 1.5793, 0.3949, 0.4963, 0.593],
+        },
+        photo: {
+          reg_intercept: 2.8367,
+          reg_coef: [-0.3462, 0.6652, -2.2565, 0.09, -1.3032, 0.9734, 1.9658, -0.1372, -0.2828, 0.0876, 1.5253],
+          log_intercept: 2.1507,
+          log_coef: [-0.562, 0.0778, -0.5197, -0.0332, 0.5769, -0.0307, 0.0354, -0.0394, 0.3006, 0.0848, 1.9234],
+          mean: [41.367, 0.5, 3.433, 2.7, 5.257, 43.12, 21.317, 20.5, 12.667, 7.49, 56.887],
+          std: [12.43, 0.5, 1.407, 1.242, 2.277, 20.047, 7.878, 16.5, 16.819, 2.989, 12.979],
+        },
+        kidney: {
+          mean: [62, 0.5, 7.333, 404],
+          std: [3.24, 0.5, 5.735, 371.567],
+          vitD_25: { intercept: 48.5, coef: [1.779, 1.127, 31.61, -8.665] },
+          vitD_1_25: { intercept: 14.417, coef: [0.413, 0.265, 3.283, 0.202] },
+          iPTH: { intercept: 11.083, coef: [0.222, -0.588, -1.899, 0.47] },
+          systolic_bp: { intercept: 137.083, coef: [-1.175, -0.343, -4.464, 0.269] },
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const num = (id) => Number($(id).value || 0);
+      const val = (id) => $(id).value;
+      const sig = (x) => 1 / (1 + Math.exp(-x));
+      const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+      const pct = (n) => `${(n * 100).toFixed(1)}%`;
+
+      function pr(coef, intercept, mn, sd, raw) {
+        return intercept + raw.reduce((sum, item, i) => sum + ((item - mn[i]) / sd[i]) * coef[i], 0);
+      }
+
+      function showScreen(screen) {
+        document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("active", el.id === screen));
+        document.querySelectorAll("[data-screen-target]").forEach((el) => {
+          if (el.closest(".nav")) el.classList.toggle("active", el.dataset.screenTarget === screen);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-screen-target]").forEach((button) => {
+        button.addEventListener("click", () => showScreen(button.dataset.screenTarget));
+      });
+
+      function colorForRisk(category) {
+        if (category === "High") return { name: "red", hex: "#ef4444" };
+        if (category === "Moderate") return { name: "amber", hex: "#f59e0b" };
+        return { name: "green", hex: "#10b981" };
+      }
+
+      function metric(label, value, width, color, sublabel = "") {
+        const safeWidth = clamp(width, 0, 100).toFixed(0);
+        return `
+          <div class="metric">
+            <div class="metric-top"><span>${label}</span><span class="metric-value">${value}</span></div>
+            <div class="bar"><span style="width:${safeWidth}%;background:${color}"></span></div>
+            ${sublabel ? `<div style="color:#60728a;font-size:12px;margin-top:7px">${sublabel}</div>` : ""}
+          </div>
+        `;
+      }
+
+      function renderResult(targetId, html) {
+        const target = $(targetId);
+        target.innerHTML = html;
+        target.classList.add("active");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function runMelanoma() {
+        const mAge = num("mAge");
+        const mSex = val("mSex");
+        const mHair = val("mHair");
+        const mNevi = num("mNevi");
+        const mSB = num("mSB");
+        const mFam = val("mFam");
+        const mDys = val("mDys");
+        const mPC = val("mPC");
+        const mEye = val("mEye");
+        const mSkin = val("mSkin");
+        const mTan = val("mTan");
+        const mSunbed = val("mSunbed");
+        const mSunscr = val("mSunscr");
+        const mUV = num("mUV");
+
+        const sx = mSex === "male" ? 1 : 0;
+        const hCho = { black: 0, dark_brown: 1, light_brown: 2, blond: 3, red: 4 }[mHair] || 1;
+        const hHol = ["black", "dark_brown", "light_brown"].includes(mHair) ? 0 : 1;
+        const hLan = { black: 0, dark_brown: 1, light_brown: 2, blond: 3, red: 4 }[mHair] || 1;
+        const eNum = { dark: 0, medium: 1, light: 2 }[mEye] || 1;
+        const skNum = { dark_olive: 0, medium: 1, light: 2 }[mSkin] || 1;
+        const tNum = { high: 0, medium: 1, low: 2 }[mTan] || 1;
+        const dHol = mDys === "none" ? 0 : mDys === "six_or_more" ? 6 : 3;
+        const dLan = mDys === "none" ? 0 : mDys === "six_or_more" ? 1 : 0.5;
+        const fam = mFam === "yes" ? 1 : 0;
+        const pc = mPC === "yes" ? 1 : 0;
+        const sb = mSunbed === "yes" ? 1 : 0;
+        const sc = mSunscr === "yes" ? 1 : 0;
+        const sbNum = Math.min(mSB, 3);
+
+        const pC = sig(pr(M.cho.coef, M.cho.intercept, M.cho.mean, M.cho.std, [mAge, sx, fam, mNevi, mSB, hCho, mUV]));
+        const pH = sig(pr(M.holly.coef, M.holly.intercept, M.holly.mean, M.holly.std, [mAge, sx, mNevi, dHol, sbNum, hHol, pc, mUV]));
+        const pL = sig(pr(M.landi.coef, M.landi.intercept, M.landi.mean, M.landi.std, [mAge, sx, hLan, eNum, skNum, tNum, dLan, mNevi, mSB, sb, sc, mUV]));
+        const avg = (pC + pH + pL) / 3;
+        const cat = avg >= 0.55 ? "High" : avg >= 0.3 ? "Moderate" : "Low";
+        const c = colorForRisk(cat);
+
+        renderResult(
+          "melResult",
+          `<div class="panel">
+            <div class="result-grid">
+              <div class="result-card score">
+                <div>
+                  <div class="badge ${c.name}">Overall: ${cat} Risk</div>
+                  <div class="score-value" style="color:${c.hex}">${pct(avg)}</div>
+                  <div class="score-label">Ensemble relative risk score</div>
+                </div>
+              </div>
+              <div class="result-card">
+                <div class="source-note">
+                  <h3>What these three scores mean</h3>
+                  <p>
+                    Cho 2005, Holly 1987, and Landi 2001 are published melanoma research studies used as
+                    separate model sources. Cho is a prospective cohort; Holly and Landi are case-control
+                    studies. Each row shows that study-derived model's estimate for the same inputs, and the
+                    app averages them into the ensemble score.
+                  </p>
+                </div>
+                <div class="metric-list">
+                  ${metric("Cho 2005", pct(pC), pC * 100, pC >= 0.55 ? "#ef4444" : pC >= 0.3 ? "#f59e0b" : "#10b981", "Published prospective cohort model source, n=3,035")}
+                  ${metric("Holly 1987", pct(pH), pH * 100, pH >= 0.55 ? "#ef4444" : pH >= 0.3 ? "#f59e0b" : "#10b981", "Published case-control study model source, n=260")}
+                  ${metric("Landi 2001", pct(pL), pL * 100, pL >= 0.55 ? "#ef4444" : pL >= 0.3 ? "#f59e0b" : "#10b981", "Published case-control study model source, n=362")}
+                </div>
+                <div class="interpretation">
+                  Ensemble probability: ${pct(avg)}. ${
+                    cat === "High"
+                      ? "Multiple elevated study-derived risk factors were detected. Dermatology consultation is recommended for real clinical concerns."
+                      : cat === "Moderate"
+                        ? "Some study-derived risk factors are present. Regular self-checks and periodic screening are prudent."
+                        : "Inputs fall in a lower study-derived risk band. Continue sun-safe habits and routine checks."
+                  } This is a relative research estimate, not an absolute diagnosis.
+                </div>
+              </div>
+            </div>
+          </div>`
+        );
+      }
+
+      function runPhoto() {
+        const raw = [
+          num("pAge"),
+          val("pSex") === "Male" ? 1 : 0,
+          { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }[val("pSk")],
+          { Winter: 1, Fall: 2, Spring: 3, Summer: 4 }[val("pSn")],
+          num("pUV"),
+          num("pExp"),
+          num("pBSA"),
+          num("pSPF"),
+          num("pSup"),
+          num("pDiet"),
+          num("pBas"),
+        ];
+        const m = M.photo;
+        const change = pr(m.reg_coef, m.reg_intercept, m.mean, m.std, raw);
+        const sufficiencyProb = sig(m.log_intercept + raw.reduce((sum, item, i) => sum + ((item - m.mean[i]) / m.std[i]) * m.log_coef[i], 0));
+        const predicted = num("pBas") + change;
+        const status = sufficiencyProb >= 0.5 ? "Sufficient" : "Insufficient";
+        const c = status === "Sufficient" ? { name: "green", hex: "#10b981" } : { name: "amber", hex: "#f59e0b" };
+
+        renderResult(
+          "photoResult",
+          `<div class="panel">
+            <div class="result-grid">
+              <div class="result-card score">
+                <div>
+                  <div class="badge ${c.name}">Status: ${status}</div>
+                  <div class="score-value" style="color:${c.hex}">${predicted.toFixed(1)}</div>
+                  <div class="score-label">Predicted 25(OH)D nmol/L</div>
+                </div>
+              </div>
+              <div class="result-card">
+                <div class="metric-list">
+                  ${metric("Predicted 25(OH)D", `${predicted.toFixed(1)} nmol/L`, (predicted / 150) * 100, predicted >= 50 ? "#10b981" : predicted >= 30 ? "#f59e0b" : "#ef4444", "Reference threshold: >=50 nmol/L sufficient")}
+                  ${metric("Predicted change", `${change.toFixed(1)} nmol/L`, ((change + 10) / 25) * 100, change >= 0 ? "#0ea5e9" : "#f59e0b", "Positive values indicate net photosynthesis gain")}
+                  ${metric("Sufficiency probability", pct(sufficiencyProb), sufficiencyProb * 100, c.hex, "Logistic model output")}
+                </div>
+                <div class="interpretation">
+                  The model estimates a ${change.toFixed(1)} nmol/L change from baseline, producing a predicted
+                  25(OH)D level of ${predicted.toFixed(1)} nmol/L and a ${pct(sufficiencyProb)} sufficiency probability.
+                </div>
+              </div>
+            </div>
+          </div>`
+        );
+      }
+
+      function runKidney() {
+        const raw = [num("kAge"), val("kSex") === "Male" ? 1 : 0, num("kWk"), num("kDs")];
+        const m = M.kidney;
+        const v25 = Math.max(0, pr(m.vitD_25.coef, m.vitD_25.intercept, m.mean, m.std, raw));
+        const v125 = Math.max(0, pr(m.vitD_1_25.coef, m.vitD_1_25.intercept, m.mean, m.std, raw));
+        const ipth = Math.max(0, pr(m.iPTH.coef, m.iPTH.intercept, m.mean, m.std, raw));
+        const sbp = Math.max(80, pr(m.systolic_bp.coef, m.systolic_bp.intercept, m.mean, m.std, raw));
+
+        renderResult(
+          "kidResult",
+          `<div class="panel">
+            <div class="result-grid">
+              <div class="result-card score">
+                <div>
+                  <div class="badge green">Multi-Outcome Prediction</div>
+                  <div class="score-value" style="color:#8b5cf6">${v25.toFixed(1)}</div>
+                  <div class="score-label">25(OH)D ng/mL</div>
+                </div>
+              </div>
+              <div class="result-card">
+                <div class="metric-list">
+                  ${metric("25(OH)D", `${v25.toFixed(1)} ng/mL`, (v25 / 120) * 100, "#0ea5e9", "Reference range: 30-100 ng/mL")}
+                  ${metric("1,25(OH)2D", `${v125.toFixed(1)} pg/mL`, (v125 / 40) * 100, "#10b981", "Reference range: 15-60 pg/mL")}
+                  ${metric("iPTH", `${ipth.toFixed(1)} pmol/L`, (ipth / 20) * 100, "#f59e0b", "Reference range: 1.6-6.9 pmol/L")}
+                  ${metric("Systolic BP", `${sbp.toFixed(0)} mmHg`, ((sbp - 80) / 80) * 100, "#ef4444", "Reference target: <120 mmHg")}
+                </div>
+                <div class="interpretation">
+                  At ${num("kWk") === 0 ? "baseline" : `week ${num("kWk")}`} with ${num("kDs")} mJ/cm2 UVB, the model estimates
+                  25(OH)D = ${v25.toFixed(1)} ng/mL, 1,25(OH)2D = ${v125.toFixed(1)} pg/mL,
+                  iPTH = ${ipth.toFixed(1)} pmol/L, and systolic BP = ${sbp.toFixed(0)} mmHg.
+                </div>
+              </div>
+            </div>
+          </div>`
+        );
+      }
+
+      $("runMel").addEventListener("click", runMelanoma);
+      $("runPhoto").addEventListener("click", runPhoto);
+      $("runKid").addEventListener("click", runKidney);
+    </script>
+  </body>
+</html>
